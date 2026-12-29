@@ -1,0 +1,277 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Gridiron Eight Fantasy</title>
+<meta name="claude:search" content="A college football playoff fantasy game for friends, in the style of big sports fantasy sites. Create a league, run a snake draft of quarterbacks and skill players, set lineups, and follow PPR scoring and a QF, SF, Final tournament bracket.">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&family=Barlow:wght@400;500;600&display=swap">
+<style>
+:root{--bg:#eef0f4;--card:#fff;--ink:#14161c;--mut:#5d6472;--line:#dde0e7;--bar:#0f1b33;--acc:#d9480f;--accink:#fff;--soft:#f6f7f9;--good:#1a7f4b;--warn:#a86200}
+@media(prefers-color-scheme:dark){:root:not([data-theme=light]){--bg:#0d1017;--card:#161b26;--ink:#eceef3;--mut:#9aa2b3;--line:#2a3140;--bar:#0a1122;--acc:#ff6a2b;--accink:#160800;--soft:#1c2230;--good:#4ccb89;--warn:#f0b04a}}
+:root[data-theme=dark]{--bg:#0d1017;--card:#161b26;--ink:#eceef3;--mut:#9aa2b3;--line:#2a3140;--bar:#0a1122;--acc:#ff6a2b;--accink:#160800;--soft:#1c2230;--good:#4ccb89;--warn:#f0b04a}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.45 Barlow,system-ui,sans-serif}
+h1,h2,h3,.disp{font-family:'Barlow Condensed','Arial Narrow',sans-serif;letter-spacing:.01em;margin:0 0 10px;line-height:1.15}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style></head><body>
+<style>
+header{background:var(--bar);color:#fff;position:sticky;top:0;z-index:5;border-bottom:4px solid var(--acc)}
+.top{max-width:1100px;margin:auto;display:flex;gap:12px;align-items:center;padding:10px 14px 4px;flex-wrap:wrap}
+.brand{font:700 26px 'Barlow Condensed',sans-serif;text-transform:uppercase}.brand b{color:var(--acc)}
+#lg{margin-left:auto;max-width:55vw}
+nav{max-width:1100px;margin:auto;display:flex;overflow-x:auto;padding:0 6px}
+nav button{background:none;border:0;border-bottom:3px solid transparent;color:#c6cddd;font:600 17px 'Barlow Condensed',sans-serif;text-transform:uppercase;padding:8px 10px;white-space:nowrap;cursor:pointer}
+nav button[aria-current=page]{color:#fff;border-color:var(--acc)}
+main{max-width:1100px;margin:auto;padding:14px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:14px;margin-bottom:14px}
+button.b,select,input{font:inherit;border:1px solid var(--line);border-radius:7px;padding:7px 11px;background:var(--card);color:var(--ink)}
+button.b{cursor:pointer;font-weight:600}button.p{background:var(--acc);border-color:var(--acc);color:var(--accink)}button:disabled{opacity:.45;cursor:default}
+button:focus-visible,select:focus-visible,input:focus-visible{outline:3px solid var(--acc);outline-offset:1px}
+.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}.mut{color:var(--mut)}.small{font-size:13px}
+.scroll{overflow-x:auto}table{border-collapse:collapse;width:100%;font-variant-numeric:tabular-nums}
+th,td{padding:7px 8px;border-bottom:1px solid var(--line);text-align:right;white-space:nowrap}th{font:600 14px 'Barlow Condensed',sans-serif;text-transform:uppercase;color:var(--mut);background:var(--soft)}
+td.l,th.l{text-align:left}.tag{font-size:12px;font-weight:600;border-radius:4px;padding:1px 6px;background:var(--soft);border:1px solid var(--line)}
+.out{color:var(--acc)}.q{color:var(--warn)}.ok{color:var(--good)}
+.note{border-left:4px solid var(--acc);background:var(--soft);padding:9px 12px;border-radius:6px;margin-bottom:14px}
+.grid{display:grid;gap:14px;grid-template-columns:repeat(auto-fit,minmax(250px,1fr))}
+.brk{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(230px,1fr);gap:14px;overflow-x:auto}
+.col{display:flex;flex-direction:column;justify-content:space-around;gap:10px}
+.m{background:var(--card);border:1px solid var(--line);border-radius:8px;overflow:hidden}
+.m div{display:flex;justify-content:space-between;gap:8px;padding:8px 10px;border-bottom:1px solid var(--line)}.m div:last-child{border:0}.m .w{font-weight:600;box-shadow:inset 4px 0 var(--acc)}
+.clock{font:700 24px 'Barlow Condensed',sans-serif}
+</style>
+<header><div class="top"><div class="brand">Gridiron <b>Eight</b></div><select id="lg" aria-label="League"></select></div><nav id="nav"></nav></header>
+<main><div id="msg"></div><div id="view"><div class="card">Loading leagues…</div></div></main>
+<script>
+const DATA=[["Utah",13,"Devon Dampier","QB",13,3329,33,9,767,12,1,29,0,""],["Utah",13,"Byrd Ficklin","QB",13,219,2,0,185,1,8,44,1,""],["Utah",13,"Creed Whittemore","WR",13,29,0,0,0,0,35,540,2,""],["Utah",13,"Brandon Rose","QB",2,0,0,1,16,0,0,0,0,""],["Utah",13,"Wayshawn Parker","RB",13,0,0,0,802,9,35,313,6,""],["Utah",13,"Daniel Bray","RB",13,0,0,0,535,4,27,169,1,""],["Utah",13,"LaMarcus Bell","RB",9,0,0,0,130,1,3,29,0,""],["Utah",13,"Steve Chavez-Soto","RB",9,0,0,0,72,1,2,5,0,""],["Utah",13,"Mateaki Helu","RB",13,0,0,0,64,0,0,0,0,""],["Utah",13,"Hunter Andrews","TE",13,0,0,0,52,1,14,179,4,""],["Utah",13,"Braden Pegan","WR",13,0,0,0,23,1,64,1096,13,""],["Utah",13,"Semi Taulanga","TE",13,0,0,0,1,0,1,1,1,""],["Utah",13,"Noah Bennee","TE",13,0,0,0,0,0,26,390,3,""],["Utah",13,"Ricky Johnson","WR",13,0,0,0,0,0,20,336,1,""],["Utah",13,"Larry Simmons","WR",13,0,0,0,0,0,15,320,2,""],["Utah",13,"Kyri Shoels","WR",13,0,0,0,0,0,3,60,1,""],["Utah",13,"Mana Carvalho","WR",11,0,0,0,0,0,2,38,0,""],["Utah",13,"Will Monney","TE",13,0,0,0,0,0,2,28,0,""],["Miami",14,"Darian Mensah","QB",14,4330,38,4,178,3,0,0,0,""],["Miami",14,"Luke Nickel","QB",5,204,3,1,5,0,0,0,0,""],["Miami",14,"Dereon Coleman","QB",1,30,0,0,25,0,0,0,0,""],["Miami",14,"Malachi Toney","WR",10,0,0,0,60,0,101,1269,13,""],["Miami",14,"Mark Fletcher Jr.","RB",13,0,0,0,744,16,25,203,1,""],["Miami",14,"Javian Mallory","RB",14,0,0,0,675,10,17,216,2,"q"],["Miami",14,"Jordan Lyle","RB",11,0,0,0,210,0,6,31,1,""],["Miami",14,"Girard Pringle Jr.","RB",11,0,0,0,122,1,7,75,0,"o"],["Miami",14,"Chris Wheatley-Humphrey","RB",11,0,0,0,116,1,1,7,0,""],["Miami",14,"CharMar Brown","RB",3,0,0,0,97,1,2,12,0,"o"],["Miami",14,"Jack Whitehouse","RB",1,0,0,0,57,0,0,0,0,""],["Miami",14,"Terrell Walden II","RB",2,0,0,0,25,0,0,0,0,""],["Miami",14,"Vandrevius Jacobs","WR",13,0,0,0,-4,0,35,452,3,""],["Miami",14,"Cooper Barkate","WR",14,0,0,0,0,0,69,827,9,""],["Miami",14,"Daylyn Upshaw","WR",14,0,0,0,0,0,44,590,2,""],["Miami",14,"Elija Lofton","TE",13,0,0,0,0,0,38,430,4,""],["Miami",14,"Somourian Wingo","WR",12,0,0,0,0,0,9,144,1,""],["Miami",14,"Joshua Moore","WR",3,0,0,0,0,0,7,107,2,"q"],["Miami",14,"Vance Spafford","WR",10,0,0,0,0,0,7,89,1,""],["Miami",14,"Gavin Mueller","TE",12,0,0,0,0,0,5,38,1,""],["Miami",14,"Israel Briggs","TE",11,0,0,0,0,0,5,31,1,""],["Miami",14,"Milan Parris","WR",9,0,0,0,0,0,3,19,0,""],["Miami",14,"Nick Thomas","WR",2,0,0,0,0,0,2,14,0,""],["Miami",14,"Brennan Burton","WR",1,0,0,0,0,0,1,5,0,""],["Georgia",13,"Gunner Stockton","QB",13,2878,27,4,299,5,0,0,0,""],["Georgia",13,"Ryan Puglisi","QB",9,380,3,0,85,1,0,0,0,""],["Georgia",13,"Ryan Montgomery","QB",2,66,1,0,5,0,0,0,0,""],["Georgia",13,"Hezekiah Millender","QB",2,17,0,0,27,0,0,0,0,""],["Georgia",13,"Dwight Phillips Jr.","RB",13,0,0,0,692,3,18,153,1,""],["Georgia",13,"Nate Frazier","RB",10,0,0,0,578,11,6,46,0,"q"],["Georgia",13,"Bo Walker","RB",13,0,0,0,384,2,6,7,0,""],["Georgia",13,"Chauncey Bowens","RB",9,0,0,0,138,7,11,142,1,"q"],["Georgia",13,"Nick Peal","RB",8,0,0,0,117,1,2,16,1,""],["Georgia",13,"Jae Lamar","RB",3,0,0,0,98,2,0,0,0,""],["Georgia",13,"Jaden Reddell","TE",13,0,0,0,56,1,16,308,1,""],["Georgia",13,"Craig Dandridge","WR",13,0,0,0,44,2,35,560,3,""],["Georgia",13,"Talyn Taylor","WR",13,0,0,0,37,0,39,671,7,""],["Georgia",13,"Landon Roldan","WR",9,0,0,0,27,1,6,97,1,"o"],["Georgia",13,"Sacovie White-Helton","WR",13,0,0,0,24,0,18,195,1,""],["Georgia",13,"Isiah Canion","WR",8,0,0,0,17,0,14,200,1,""],["Georgia",13,"London Humphreys","WR",13,0,0,0,12,0,20,208,4,""],["Georgia",13,"Jeremy Bell","WR",6,0,0,0,11,0,3,79,1,""],["Georgia",13,"Micah Bell","RB",1,0,0,0,-1,0,0,0,0,""],["Georgia",13,"Lawson Luckie","TE",13,0,0,0,0,0,19,269,3,""],["Georgia",13,"Ethan Barbour","TE",13,0,0,0,0,0,14,109,3,""],["Georgia",13,"Elyiss Williams","TE",12,0,0,0,0,0,8,97,2,""],["Georgia",13,"Tyler J. Williams","WR",8,0,0,0,0,0,4,50,0,""],["Georgia",13,"Thomas Blackshear","WR",5,0,0,0,0,0,5,48,0,""],["Georgia",13,"Ryan Mosley","WR",6,0,0,0,0,0,3,26,0,""],["Georgia",13,"Kaiden Prothro","TE",8,0,0,0,0,0,2,22,1,""],["Georgia",13,"CJ Wiley","WR",10,0,0,0,0,0,2,21,0,""],["Georgia",13,"Dallas Dickerson","WR",2,0,0,0,0,0,1,17,0,""],["BYU",13,"Bear Bachmeier","QB",13,2800,20,9,642,13,1,15,1,""],["BYU",13,"Kyler Kasper","WR",13,34,1,0,0,0,45,692,6,""],["BYU",13,"Treyson Bourguet","QB",3,15,0,1,17,0,0,0,0,""],["BYU",13,"LJ Martin","RB",9,0,0,0,698,6,10,75,1,""],["BYU",13,"Preston Rex","RB",11,0,0,0,286,2,15,81,0,""],["BYU",13,"Journee Tonga","RB",6,0,0,0,184,2,2,25,0,""],["BYU",13,"Legend Glasker","WR",13,0,0,0,157,2,57,902,7,""],["BYU",13,"Sione Moa","RB",5,0,0,0,152,3,6,21,0,"o"],["BYU",13,"Devaughn Eka","RB",5,0,0,0,120,1,0,0,0,""],["BYU",13,"Logan Payne","RB",6,0,0,0,30,0,0,0,0,""],["BYU",13,"Charlie Miska","RB",8,0,0,0,9,0,0,0,0,""],["BYU",13,"Jojo Phillips","WR",13,0,0,0,6,0,20,215,2,""],["BYU",13,"Terrance Saryon","WR",3,0,0,0,-6,0,0,0,0,""],["BYU",13,"Walker Lyons","TE",13,0,0,0,0,0,47,572,2,""],["BYU",13,"Roger Saleapaga II","TE",7,0,0,0,0,0,12,146,0,"q"],["BYU",13,"Reggie Frischknecht","WR",13,0,0,0,0,0,4,72,1,"q"],["BYU",13,"Jared Esplin","WR",12,0,0,0,0,0,1,15,0,""],["BYU",13,"Tiger Bachmeier","WR",11,0,0,0,0,0,2,11,0,""],["BYU",13,"Keayen Nead","TE",5,0,0,0,0,0,1,6,0,""],["BYU",13,"Noah Moeaki","TE",13,0,0,0,0,0,1,1,1,""],["Texas",14,"Arch Manning","QB",14,3070,26,12,216,5,0,0,0,""],["Texas",14,"Karle \"KJ\" Lacey Jr.","QB",6,110,0,0,-2,0,0,0,0,""],["Texas",14,"Raleek Brown","RB",14,0,0,0,638,6,30,196,3,""],["Texas",14,"Derrek Cooper","RB",12,0,0,0,347,3,4,43,1,""],["Texas",14,"Hollywood Smothers","RB",6,0,0,0,283,2,10,79,1,"o"],["Texas",14,"Michael Terry III","RB",12,0,0,0,242,3,4,31,0,""],["Texas",14,"James Simon","RB",5,0,0,0,53,1,0,0,0,""],["Texas",14,"Ryan Niblett","RB",14,0,0,0,10,0,1,2,0,""],["Texas",14,"Ryan Wingo","WR",14,0,0,0,34,0,74,894,8,""],["Texas",14,"Emmett Mosley V","WR",14,0,0,0,0,0,51,747,2,""],["Texas",14,"Cam Coleman","WR",13,0,0,0,0,0,31,482,8,""],["Texas",14,"Jermaine Bishop Jr.","WR",14,0,0,0,3,0,34,328,2,""],["Texas",14,"Sterling Berkhalter","WR",7,0,0,0,0,0,5,71,0,""],["Texas",14,"Kaliq Lockett","WR",3,0,0,0,0,0,1,-3,0,""],["Texas",14,"Emaree Winston","TE",14,0,0,0,0,0,18,176,1,""],["Texas",14,"Michael Masunas","TE",14,0,0,0,0,0,8,79,0,""],["Texas",14,"Nick Townsend","TE",6,0,0,0,0,0,6,31,0,"o"],["Texas",14,"Spencer Shannon","TE",14,0,0,0,0,0,3,24,0,""],["Notre Dame",12,"CJ Carr","QB",12,2966,27,4,100,4,1,-5,0,""],["Notre Dame",12,"Noah Grubbs","QB",6,207,1,0,5,0,0,0,0,""],["Notre Dame",12,"Teddy Jarrard","QB",2,29,0,0,0,0,0,0,0,""],["Notre Dame",12,"Nolan James Jr.","RB",12,0,0,0,787,12,19,192,4,""],["Notre Dame",12,"Jonaz Walton","RB",11,0,0,0,739,6,11,117,0,""],["Notre Dame",12,"Aneyas Williams","RB",12,0,0,0,398,4,12,129,1,""],["Notre Dame",12,"Kedren Young","RB",8,0,0,0,97,0,2,19,0,""],["Notre Dame",12,"Javian Osborne","RB",3,0,0,0,35,1,0,0,0,""],["Notre Dame",12,"Jordan Faison","WR",12,0,0,0,28,0,62,836,8,""],["Notre Dame",12,"Micah Gilbert","WR",12,0,0,0,0,0,42,680,6,""],["Notre Dame",12,"Jaden Greathouse","WR",11,0,0,0,0,0,26,416,2,"q"],["Notre Dame",12,"Jerome Bettis Jr.","WR",10,0,0,0,0,0,13,208,1,""],["Notre Dame",12,"Mylan Graham","WR",12,0,0,0,0,0,10,127,0,""],["Notre Dame",12,"Elijah Burress","WR",5,0,0,0,0,0,5,88,2,""],["Notre Dame",12,"Matt Jeffery","WR",12,0,0,0,0,0,5,45,1,""],["Notre Dame",12,"Logan Saldate","WR",7,0,0,0,0,0,3,36,0,""],["Notre Dame",12,"Devin Fitzgerald","WR",7,0,0,0,0,0,3,32,0,""],["Notre Dame",12,"Bubba Frazier","WR",10,0,0,0,0,0,2,24,0,""],["Notre Dame",12,"Brayden Robinson","WR",4,0,0,0,11,0,0,0,0,""],["Notre Dame",12,"Jack Larsen","TE",12,0,0,0,0,0,12,113,0,""],["Notre Dame",12,"Cooper Flanagan","TE",11,0,0,0,2,1,10,73,2,""],["Notre Dame",12,"James Flanigan","TE",12,0,0,0,0,0,6,26,1,""],["Notre Dame",12,"Ian Premer","TE",12,0,0,0,52,0,3,26,0,""],["Notre Dame",12,"Ty Washington","TE",9,0,0,0,0,0,4,20,0,"o"],["Iowa",13,"Hank Brown","QB",12,1992,12,5,195,8,0,0,0,""],["Iowa",13,"Jeremy Hecklinski","QB",6,472,4,2,5,0,0,0,0,""],["Iowa",13,"Jimmy Sullivan","QB",2,13,0,0,15,0,0,0,0,""],["Iowa",13,"L.J. Phillips Jr.","RB",10,0,0,0,705,2,8,52,0,""],["Iowa",13,"Kamari Moulton","RB",6,0,0,0,541,4,9,31,0,"o"],["Iowa",13,"Xavier Williams","RB",13,0,0,0,410,5,8,59,1,""],["Iowa",13,"Braeden Jackson","RB",12,0,0,0,215,2,17,200,2,""],["Iowa",13,"Nathan McNeil","RB",6,0,0,0,131,2,5,40,0,""],["Iowa",13,"O'Lontae Dean","RB",2,0,0,0,43,0,0,0,0,""],["Iowa",13,"Brevin Doll","RB",9,0,0,0,-3,0,0,0,0,""],["Iowa",13,"Tony Diaz","WR",13,0,0,0,114,1,50,696,4,""],["Iowa",13,"Reece Vander Zee","WR",13,0,0,0,0,0,38,527,4,""],["Iowa",13,"Evan James","WR",13,0,0,0,11,0,9,76,0,""],["Iowa",13,"Jarriett Buie","WR",11,0,0,0,0,0,5,63,0,""],["Iowa",13,"Dayton Howard","WR",12,0,0,0,0,0,3,43,0,""],["Iowa",13,"DJ Vonnahme","TE",12,0,0,0,12,1,44,461,4,""],["Iowa",13,"Addison Ostrenga","TE",13,0,0,0,0,0,13,103,1,""],["Iowa",13,"Zach Ortwerth","TE",13,0,0,0,0,0,7,58,0,""],["Iowa",13,"Thomas Meyer","TE",13,0,0,0,0,0,8,46,0,""],["Iowa",13,"Mason Woods","TE",6,0,0,0,0,0,2,22,0,""],["Wake Forest",13,"Gio Lopez","QB",12,3123,25,2,491,12,0,0,0,""],["Wake Forest",13,"Steele Pizzella","QB",13,565,3,0,173,3,1,4,0,""],["Wake Forest",13,"Gannon Jones","QB",1,89,1,0,7,0,0,0,0,""],["Wake Forest",13,"Grant Lawless","QB",1,25,0,0,4,0,0,0,0,""],["Wake Forest",13,"Deuce Lawrence","RB",13,0,0,0,594,6,16,180,0,""],["Wake Forest",13,"Ty Clark III","RB",11,25,0,0,591,11,3,25,0,"o"],["Wake Forest",13,"Jamar Searcy","RB",11,0,0,0,328,5,3,57,0,""],["Wake Forest",13,"Kyndall McCaleb","RB",6,0,0,0,103,1,1,11,0,""],["Wake Forest",13,"KD Daniels","RB",13,0,0,0,55,0,0,0,0,""],["Wake Forest",13,"Ryan Henley","RB",12,0,0,0,29,1,0,0,0,""],["Wake Forest",13,"Carlos Hernandez","WR",13,0,0,0,0,0,86,1347,9,""],["Wake Forest",13,"Jack Foley","WR",13,0,0,0,-12,0,35,742,6,""],["Wake Forest",13,"Antonio Meeks","WR",13,0,0,0,0,0,26,415,2,""],["Wake Forest",13,"Kam Shanks","WR",13,0,0,0,0,0,25,382,2,""],["Wake Forest",13,"Drayden Dickmann","WR",12,0,0,0,66,1,14,205,1,""],["Wake Forest",13,"Devin Goldston","WR",4,0,0,0,0,0,3,74,0,""],["Wake Forest",13,"Bryce Kania","WR",12,0,0,0,0,0,4,53,1,""],["Wake Forest",13,"Walker Bryson","WR",4,0,0,0,0,0,2,15,0,""],["Wake Forest",13,"Hugh O'Brien","WR",1,0,0,0,0,0,1,6,0,""],["Wake Forest",13,"Dominick Barry","TE",13,0,0,0,0,0,10,144,4,""],["Wake Forest",13,"Kamrean Johnson","TE",13,0,0,0,0,0,11,113,2,""],["Wake Forest",13,"Will Loerzel","TE",12,0,0,0,0,0,5,40,1,""],["Wake Forest",13,"Landon Morris","TE",5,0,0,0,0,0,1,13,0,"o"],["Wake Forest",13,"Matthew Lusardi","TE",11,0,0,0,0,0,1,1,1,""]];
+const GAMES=[
+{id:'qf1',r:0,bowl:'Fiesta Bowl',t:['Miami','Utah'],k:'2026-12-31T00:30:00Z'},
+{id:'qf2',r:0,bowl:'Cotton Bowl',t:['Iowa','Notre Dame'],k:'2027-01-01T17:00:00Z'},
+{id:'qf3',r:0,bowl:'Peach Bowl',t:['BYU','Georgia'],k:'2027-01-01T21:00:00Z'},
+{id:'qf4',r:0,bowl:'Rose Bowl',t:['Texas','Wake Forest'],k:'2027-01-02T01:00:00Z'},
+{id:'sf1',r:1,bowl:'Orange Bowl',from:['qf4','qf3'],k:'2027-01-15T00:30:00Z'},
+{id:'sf2',r:1,bowl:'Sugar Bowl',from:['qf2','qf1'],k:'2027-01-16T00:30:00Z'},
+{id:'f',r:2,bowl:'National Championship',from:['sf2','sf1'],k:'2027-01-26T00:30:00Z'}];
+const RN=['Quarterfinals','Semifinals','Final'];
+const SEED={Georgia:1,Utah:2,'Notre Dame':3,'Wake Forest':4,Texas:5,Miami:7,BYU:8,Iowa:11};
+const SLOTS=['QB','RB','RB','WR','WR','TE','FLEX'];
+const STATS=[['passYds','Pass yds'],['passTD','Pass TD'],['int','INT'],['rushYds','Rush yds'],['rushTD','Rush TD'],['rec','Rec'],['recYds','Rec yds'],['recTD','Rec TD'],['twoPt','2-pt'],['fumLost','Fum lost']];
+const pts=s=>Math.round(((s.passYds||0)*.04+(s.passTD||0)*4-(s.int||0)*2+((s.rushYds||0)+(s.recYds||0))*.1+((s.rushTD||0)+(s.recTD||0))*6+(s.rec||0)+(s.twoPt||0)*2-(s.fumLost||0)*2)*100)/100;
+const P=DATA.map((a,i)=>{const [team,tg,name,pos,g,passYds,passTD,int,rushYds,rushTD,rec,recYds,recTD,st]=a;
+ const s={passYds,passTD,int,rushYds,rushTD,rec,recYds,recTD};
+ const proj=st==='o'?0:pts(s)/Math.max(g,Math.ceil(tg*.7))*(st==='q'?.75:1);
+ return{id:'p'+i,team,name,pos,g,s,st,proj:Math.round(proj*10)/10}});
+const PM=Object.fromEntries(P.map(p=>[p.id,p]));
+const BY=[...P].sort((a,b)=>b.proj-a.proj);
+const $=s=>document.querySelector(s);
+const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const f1=n=>(Math.round(n*10)/10).toFixed(1);
+let db=null,sample=null,me='local',editor=true,canSearch=false,leagues={},stats={},lid=null,tab='home',flt={q:'',pos:'',team:'',free:false},tm=null,editG='qf1',busy='',ready=false;
+const tabId=Math.random().toString(36).slice(2,10);
+const TABS=[['home','League'],['draft','Draft'],['team','My Team'],['bracket','Bracket'],['players','Players'],['cfp','Scores']];
+
+/* ---------- playoff state ---------- */
+const final=id=>stats[id]&&stats[id].final?stats[id]:null;
+function winner(g){const d=final(g.id);if(!d||!d.score)return null;const [a,b]=teamsOf(g);if(!a||!b)return null;const x=+d.score[a],y=+d.score[b];return x>y?a:y>x?b:null}
+function teamsOf(g){return g.t||g.from.map(id=>winner(GAMES.find(x=>x.id===id)))}
+const eliminated=t=>GAMES.some(g=>{const w=winner(g);return w&&teamsOf(g).includes(t)&&w!==t});
+const gameFor=(team,r)=>GAMES.find(g=>g.r===r&&teamsOf(g).includes(team));
+const round=()=>{for(let r=0;r<3;r++)if(GAMES.some(g=>g.r===r&&!final(g.id)))return r;return 2};
+const locked=(p,r)=>{const g=gameFor(p.team,r);return !!g&&(Date.now()>=Date.parse(g.k)||!!final(g.id))};
+function score(pid,r){const g=gameFor(PM[pid].team,r);if(!g||!stats[g.id])return null;return pts((stats[g.id].lines||{})[pid]||{})}
+function projFor(pid,r){const p=PM[pid];if(eliminated(p.team)&&!gameFor(p.team,r))return 0;return p.proj}
+const fmtK=k=>new Date(k).toLocaleString([], {weekday:'short',month:'short',day:'numeric',hour:'numeric',minute:'2-digit'});
+
+/* ---------- league logic ---------- */
+const L=()=>leagues[lid];
+const isComm=l=>l&&(l.by===me||editor);
+const canRun=(l,t)=>isComm(l)||t.owner===me;
+const fits=(slot,pos)=>slot===pos||(slot==='FLEX'&&['RB','WR','TE'].includes(pos));
+const roster=(l,i)=>l.picks.filter((_,n)=>pickTeam(l,n)===i);
+function pickTeam(l,n){const N=l.teams.length,r=Math.floor(n/N),k=n%N;return l.order[r%2?N-1-k:k]}
+function autoLineup(ids,r){const used=new Set();return SLOTS.map(s=>{const c=ids.filter(id=>!used.has(id)&&fits(s,PM[id].pos)).sort((a,b)=>projFor(b,r)-projFor(a,r))[0];if(c)used.add(c);return c||null})}
+/* a player counts in a round only if drafted before his kickoff */
+const late=(l,id,r)=>{const g=gameFor(PM[id].team,r),t=(l.times||[])[l.picks.indexOf(id)];return !!(g&&t&&t>=Date.parse(g.k))};
+function lineup(l,i,r){const ids=roster(l,i).filter(x=>!late(l,x,r)),saved=(l.lineups||{})[i+'_'+r];if(saved)return saved.map(x=>ids.includes(x)?x:null);
+ let prev=null;for(let k=r-1;k>=0&&!prev;k--)prev=(l.lineups||{})[i+'_'+k];
+ if(prev&&prev.every(x=>x&&ids.includes(x)&&!eliminated(PM[x].team)))return prev;return autoLineup(ids,r)}
+const total=(l,i,r)=>lineup(l,i,r).reduce((t,id)=>t+(id?score(id,r)||0:0),0);
+const ptotal=(l,i,r)=>lineup(l,i,r).reduce((t,id)=>t+(id?(score(id,r)??projFor(id,r)):0),0);
+/* bracket: rounds with fewer than 8 teams span several playoff weeks */
+function bracket(l){const N=l.teams.length,B=N>4?8:N>2?4:2;
+ let order=B===8?[1,8,4,5,2,7,3,6]:B===4?[1,4,2,3]:[1,2];
+ let cur=order.map(s=>s<=N?l.seeds[s-1]:null);
+ const weeks=B===8?[[0],[1],[2]]:B===4?[[0,1],[2]]:[[0,1,2]];
+ const done=l.picks.length>=N*l.size;
+ return weeks.map((w,ri)=>{const ms=[],next=[];for(let j=0;j<cur.length;j+=2){const a=cur[j],b=cur[j+1];let win=null;
+   const over=w.every(r=>GAMES.filter(g=>g.r===r).every(g=>final(g.id)));
+   if(ri===0&&(a===null||b===null))win=a??b;
+   else if(done&&over&&a!==null&&b!==null){const sa=w.reduce((t,r)=>t+total(l,a,r),0),sb=w.reduce((t,r)=>t+total(l,b,r),0);win=sa>sb?a:sb>sa?b:(l.seeds.indexOf(a)<l.seeds.indexOf(b)?a:b)}
+   ms.push({a,b,win,bye:ri===0&&(a===null||b===null)});next.push(win)}
+  cur=next;return{weeks:w,name:RN.slice(3-weeks.length)[ri],ms}})}
+
+/* ---------- storage ---------- */
+function say(t){$('#msg').innerHTML=t?'<div class="note">'+esc(t)+'</div>':'';if(t)$('#msg').scrollIntoView({block:'nearest'})}
+const keep=()=>{if(!db)try{localStorage.setItem('g8',JSON.stringify({leagues,stats}))}catch(e){}};
+async function mutate(id,fn){
+ try{
+  if(!db){const c=JSON.parse(JSON.stringify(leagues[id]));if(fn(c)===false)return;leagues[id]=c;keep();render();return true}
+  const lock=db.doc('locks/'+id);let got=false;
+  for(let i=0;i<5&&!got;i++){got=(await lock.acquire({holder:tabId,ttlMs:4000})).acquired;if(!got)await new Promise(r=>setTimeout(r,900))}
+  if(!got){say('Someone else is making a move. Try again in a few seconds.');return}
+  const ref=db.doc('leagues/'+id),snap=await ref.get();if(!snap.exists)return;
+  const c=JSON.parse(JSON.stringify(snap.data()));if(fn(c)===false){say('That move is no longer available.');return}
+  await ref.set(c);leagues[id]=c;say('');render();return true
+ }catch(e){say('Could not save. Only the owner and people invited with edit access can make changes.')}
+}
+async function saveStats(gid,doc){if(db)await db.doc('stats/'+gid).set(doc);stats[gid]=doc;keep();render()}
+
+/* ---------- automatic scoring ---------- */
+const due=g=>Date.now()>Date.parse(g.k)+4*36e5&&!final(g.id)&&teamsOf(g).every(Boolean);
+async function sync(g){
+ if(busy)return;const [a,b]=teamsOf(g);if(!a||!b)return say('The teams for this game are not set yet.');
+ busy=g.id;render();
+ const names=P.filter(p=>p.team===a||p.team===b);
+ try{
+  const d=await sample.json(`Search the web for the final box score of the 2026-27 College Football Playoff game ${a} vs ${b}, ${g.bowl}, kickoff ${g.k}. Only use this game, never season totals, previews or projections. Reply with only JSON:
+{"final":boolean,"score":{"${a}":number,"${b}":number},"players":[{"name":string,"team":string,"passYds":0,"passTD":0,"int":0,"rushYds":0,"rushTD":0,"rec":0,"recYds":0,"recTD":0,"twoPt":0,"fumLost":0}],"urls":[string]}
+"final" is true only if the game has ended and you found its box score. Include every player of both teams who threw a pass, carried or caught the ball, with exact numbers from the box score. If you cannot find it, reply {"final":false,"score":{},"players":[],"urls":[]}. Use these spellings when they match: ${names.map(p=>p.name+' ('+p.team+')').join(', ')}`,{webSearch:true,cache:false});
+  if(!d||d.final!==true||!Number.isFinite(+d.score?.[a])||!Number.isFinite(+d.score?.[b])||!(d.players||[]).length){say('No final box score found yet for '+a+' vs '+b+'. Try again later or enter it by hand below.');return}
+  const norm=s=>String(s).toLowerCase().replace(/\b(jr|sr|ii|iii|iv|v)\b/g,'').replace(/[^a-z]/g,'');
+  const lines={},miss=[],chk={};
+  for(const x of d.players){const team=[a,b].find(t=>norm(t)===norm(x.team))||null;
+   const line={};for(const[k]of STATS){const n=+x[k];line[k]=Number.isFinite(n)?n:0}
+   if(team){const c=chk[team]||(chk[team]={py:0,ry:0,pt:0,rt:0});c.py+=line.passYds;c.ry+=line.recYds;c.pt+=line.passTD;c.rt+=line.recTD}
+   const p=names.find(p=>norm(p.name)===norm(x.name)&&(!team||p.team===team));if(p)lines[p.id]=line;else miss.push(String(x.name))}
+  const bad=Object.entries(chk).filter(([,c])=>Math.abs(c.py-c.ry)>1||c.pt!==c.rt).map(([t])=>t);
+  await saveStats(g.id,{final:true,score:{[a]:+d.score[a],[b]:+d.score[b]},lines,miss:miss.slice(0,30),check:bad,urls:(d.urls||[]).filter(u=>/^https:\/\//.test(u)).slice(0,5),at:Date.now()});
+  say('Scores posted for '+a+' vs '+b+'.'+(bad.length?' Passing and receiving totals do not match for '+bad.join(', ')+', so compare with the official box score.':''));
+ }catch(e){say(e.code==='rate_limited'?'Claude usage limit reached. Try later or enter stats by hand.':e.code==='not_granted'?'Automatic scoring was not allowed. You can enter stats by hand.':'The score lookup failed. Try again or enter stats by hand.')}
+ finally{busy='';render()}
+}
+let autoTried=false;
+async function autoSync(){if(autoTried||!ready||!canSearch||!editor)return;const g=GAMES.filter(due);if(!g.length)return;autoTried=true;for(const x of g.slice(0,4)){await sync(x);if(!final(x.id))break}}
+/* ---------- views ---------- */
+const stTag=p=>eliminated(p.team)?'<span class="tag out">Eliminated</span>':p.st==='o'?'<span class="tag out">Out</span>':p.st==='q'?'<span class="tag q">Questionable</span>':'';
+const who=p=>`<b>${esc(p.name)}</b> <span class="mut small">${p.pos} · ${esc(p.team)}</span> ${stTag(p)}`;
+const needLeague=()=>'<div class="card"><h2>No league selected</h2><p>Create or pick a league first.</p><button class="b p" data-a="tab" data-v="home">Go to League</button></div>';
+const opt=(v,t,s)=>`<option value="${esc(v)}" ${v===s?'selected':''}>${esc(t)}</option>`;
+function vHome(){const l=L();let h='';
+ if(l){h+=`<div class="card"><h2>${esc(l.name)}</h2><p class="mut">${l.teams.length} teams · ${l.size} roster spots · full PPR</p><div class="scroll"><table><tr><th class="l">Seed</th><th class="l">Team</th><th class="l">Manager</th><th>QF</th><th>SF</th><th>Final</th><th>Total</th></tr>`+
+ l.seeds.map((i,s)=>{const t=l.teams[i],v=[0,1,2].map(r=>total(l,i,r));return`<tr><td class="l">${s+1}</td><td class="l"><b>${esc(t.name)}</b></td><td class="l">${t.owner===me?'You':t.owner?'Claimed':`<button class="b" data-a="claim" data-v="${i}">Claim</button>`}</td>${v.map(x=>`<td>${f1(x)}</td>`).join('')}<td><b>${f1(v[0]+v[1]+v[2])}</b></td></tr>`}).join('')+
+ `</table></div>${isComm(l)?`<p><button class="b" data-a="del">${tm==='del'?'Tap again to delete this league':'Delete league'}</button></p>`:''}</div>`}
+ h+=`<form class="card" id="new"><h2>Create a league</h2><div class="row"><input id="n-name" placeholder="League name" maxlength="40" required aria-label="League name">
+ <label>Roster size <select id="n-size">${[7,8,9,10,11,12].map(n=>opt(''+n,n,'10')).join('')}</select></label></div>
+ <p class="mut small">Team names, one per line (2 to 8). The first one is yours.</p><textarea id="n-teams" rows="5" aria-label="Team names" required style="width:100%;max-width:420px;font:inherit;background:var(--card);color:var(--ink);border:1px solid var(--line);border-radius:7px;padding:8px"></textarea><p><button class="b p">Create league</button></p></form>`;
+ h+=`<div class="card"><h3>How it works</h3><p>Snake draft, then start 1 QB, 2 RB, 2 WR, 1 TE and 1 FLEX each round. Each player locks at his kickoff. With 5 to 8 teams the bracket is quarterfinals, semifinals, final. With 3 or 4 teams the semifinal counts two weeks. With 2 teams the final counts all three.</p>
+ <p>Scoring: 1 per reception, 0.1 per rushing or receiving yard, 6 per rushing or receiving TD, 0.04 per passing yard, 4 per passing TD, −2 per interception or lost fumble, 2 per two-point conversion.</p>
+ <p class="small mut">To let friends pick for themselves, share this page and give them edit access, then each one claims a team. Without edit access they can't make picks, so enter their picks for them.</p></div>`;return h}
+function vDraft(){const l=L();if(!l)return needLeague();const N=l.teams.length,n=l.picks.length,done=n>=N*l.size;
+ const t=done?null:l.teams[pickTeam(l,n)];
+ let h=`<div class="card">${done?'<h2>Draft complete</h2><p>Set lineups under My Team.</p>':`<div class="clock">Round ${Math.floor(n/N)+1}, pick ${n+1} of ${N*l.size}: <span style="color:var(--acc)">${esc(t.name)}</span></div>`}
+ <div class="row">${!done&&canRun(l,t)?'<button class="b p" data-a="auto">Auto-pick best for this team</button>':''}${isComm(l)&&n?'<button class="b" data-a="undo">Undo last pick</button>':''}${isComm(l)&&!n?'<button class="b" data-a="shuffle">Randomize draft order</button>':''}</div>
+ <p class="small mut">First round order: ${l.order.map(i=>esc(l.teams[i].name)).join(' → ')}</p></div>`;
+ if(!done)h+=playerTable(true);
+ h+='<div class="grid">'+l.order.map(i=>`<div class="card"><h3>${esc(l.teams[i].name)}</h3>${roster(l,i).map(id=>`<div class="small">${who(PM[id])}</div>`).join('')||'<span class="mut">No picks yet</span>'}</div>`).join('')+'</div>';return h}
+function playerTable(draft){const l=L(),n=l?l.picks.length:0,can=draft&&l&&canRun(l,l.teams[pickTeam(l,n)]);
+ const owner={};if(l)l.picks.forEach((id,k)=>owner[id]=l.teams[pickTeam(l,k)].name);
+ return`<div class="card"><div class="row"><input id="f-q" placeholder="Search player" value="${esc(flt.q)}" aria-label="Search player">
+ <select id="f-pos" aria-label="Position">${opt('','All positions',flt.pos)}${['QB','RB','WR','TE'].map(x=>opt(x,x,flt.pos)).join('')}</select>
+ <select id="f-team" aria-label="Team">${opt('','All teams',flt.team)}${Object.keys(SEED).map(x=>opt(x,x,flt.team)).join('')}</select></div><div id="ptable">${rows(draft,can,owner)}</div></div>`}
+function rows(draft,can,owner){const q=flt.q.toLowerCase();
+ const list=BY.filter(p=>(!q||p.name.toLowerCase().includes(q))&&(!flt.pos||p.pos===flt.pos)&&(!flt.team||p.team===flt.team)&&(!draft||(!owner[p.id]&&p.st!=='o'&&!eliminated(p.team))));
+ return`<div class="scroll"><table><tr>${draft?'<th></th>':''}<th class="l">Player</th><th>Proj / game</th><th>G</th><th>Pass yds</th><th>Pass TD</th><th>INT</th><th>Rush yds</th><th>Rush TD</th><th>Rec</th><th>Rec yds</th><th>Rec TD</th>${draft?'':'<th>QF</th><th>SF</th><th>Final</th><th class="l">Fantasy team</th>'}</tr>`+
+ list.map(p=>`<tr>${draft?`<td><button class="b p" data-a="pick" data-v="${p.id}" ${can?'':'disabled'}>Draft</button></td>`:''}<td class="l">${who(p)}</td><td><b>${f1(p.proj)}</b></td><td>${p.g}</td>${['passYds','passTD','int','rushYds','rushTD','rec','recYds','recTD'].map(k=>`<td>${p.s[k]}</td>`).join('')}${draft?'':[0,1,2].map(r=>{const s=score(p.id,r);return`<td>${s===null?'–':f1(s)}</td>`}).join('')+`<td class="l">${esc(owner[p.id]||'Free')}</td>`}</tr>`).join('')+'</table></div>'}
+let vt=null,vr=null;
+function vTeam(){const l=L();if(!l)return needLeague();
+ let i=vt!==null&&l.teams[vt]?vt:Math.max(0,l.teams.findIndex(t=>t.owner===me));const r=vr??round(),ids=roster(l,i),lu=lineup(l,i,r),edit=canRun(l,l.teams[i]),lateN=ids.filter(x=>late(l,x,r)).length;
+ let h=`<div class="card"><div class="row"><select id="t-team" aria-label="Fantasy team">${l.teams.map((t,k)=>opt(''+k,t.name,''+i)).join('')}</select><select id="t-round" aria-label="Round">${RN.map((x,k)=>opt(''+k,x,''+r)).join('')}</select>${edit&&ids.length?'<button class="b" data-a="best">Use best projected lineup</button>':''}</div>
+ <h2 style="margin-top:12px">${f1(total(l,i,r))} pts <span class="mut small">projected ${f1(ptotal(l,i,r))}</span></h2>`;
+ if(!ids.length)return h+'<p>No players yet. Make picks in the Draft tab.</p></div>';
+ if(lateN)h+=`<p class="small q">${lateN} player(s) were drafted after kickoff and cannot score this round.</p>`;
+ h+='<div class="scroll"><table><tr><th class="l">Slot</th><th class="l">Player</th><th class="l">Game</th><th>Proj</th><th>Pts</th></tr>';
+ SLOTS.forEach((s,k)=>{const id=lu[k],p=id&&PM[id],g=p&&gameFor(p.team,r),lk=p&&locked(p,r);
+  const choices=ids.filter(x=>fits(s,PM[x].pos)&&!late(l,x,r)&&(x===id||!locked(PM[x],r)));
+  h+=`<tr><td class="l"><b>${s}</b></td><td class="l">${edit&&!lk?`<select data-slot="${k}" data-team="${i}" data-round="${r}" aria-label="${s}">${opt('','Empty',id||'')}${choices.map(x=>opt(x,`${PM[x].name} (${PM[x].team}) ${f1(projFor(x,r))}`,id)).join('')}</select>`:p?who(p)+(lk?' <span class="tag">Locked</span>':''):'Empty'} ${p&&edit&&!lk?stTag(p):''}</td><td class="l small">${g?esc(teamsOf(g).filter(t=>t!==p.team)[0]||'TBD')+' · '+fmtK(g.k):p&&eliminated(p.team)?'Season over':'TBD'}</td><td>${p?f1(projFor(id,r)):'–'}</td><td><b>${p&&score(id,r)!==null?f1(score(id,r)):'–'}</b></td></tr>`});
+ const bench=ids.filter(x=>!lu.includes(x));
+ h+='</table></div><h3 style="margin-top:14px">Bench</h3>'+(bench.map(x=>`<div>${who(PM[x])} <span class="mut small">proj ${f1(projFor(x,r))}</span></div>`).join('')||'<span class="mut">Empty</span>')+'</div>';return h}
+function vBracket(){const l=L();if(!l)return needLeague();const done=l.picks.length>=l.teams.length*l.size;
+ return`${done?'':'<div class="note">Seeds are set. Scores count once the draft is finished.</div>'}<div class="brk">`+bracket(l).map(rd=>`<div class="col"><h3>${rd.name} <span class="mut small">${rd.weeks.length>1?'combined: '+rd.weeks.map(w=>RN[w]).join(' + '):'CFP '+RN[rd.weeks[0]].toLowerCase()}</span></h3>`+rd.ms.map(m=>'<div class="m">'+[m.a,m.b].map(x=>{if(x===null)return`<div class="mut">${m.bye?'Bye':'TBD'}</div>`;const s=rd.weeks.reduce((t,r)=>t+total(l,x,r),0),p=rd.weeks.reduce((t,r)=>t+ptotal(l,x,r),0);
+  return`<div class="${m.win===x?'w':''}"><span>${l.seeds.indexOf(x)+1}. ${esc(l.teams[x].name)}</span><span>${f1(s)} <span class="mut small">(${f1(p)})</span></span></div>`}).join('')+'</div>').join('')+'</div>').join('')+'</div><p class="mut small">Live points, with projected totals in brackets. Ties go to the higher seed.</p>'}
+function vCfp(){let h=`<div class="card"><h2>Automatic scoring</h2><p>About four hours after a kickoff, opening this page (as owner or editor) looks up the box score with Claude web search and posts points to every league. It asks your permission the first time and uses your Claude usage. Nothing runs while the page is closed. Always compare with the official box score.</p>${canSearch?'':'<p class="q">Web lookup is not available in this view. The owner can run it, or enter stats by hand below.</p>'}</div><div class="grid">`;
+ GAMES.forEach(g=>{const t=teamsOf(g),d=stats[g.id];h+=`<div class="card"><h3>${RN[g.r]} · ${g.bowl}</h3><p class="mut small">${fmtK(g.k)}</p>${t.map((x,k)=>`<div class="row" style="justify-content:space-between"><b>${x?'('+SEED[x]+') '+esc(x):'Winner of '+GAMES.find(y=>y.id===g.from[k]).bowl}</b><b>${d&&x?esc(d.score?.[x]??''):''}</b></div>`).join('')}
+ ${d?`<p class="small ${d.check?.length?'q':'ok'}">${d.check?.length?'Check totals: '+esc(d.check.join(', ')):'Final'}</p>${(d.urls||[]).filter(u=>/^https:\/\//.test(u)).map((u,k)=>`<a class="small" href="${esc(u)}" target="_blank" rel="noopener">Source ${k+1}</a> `).join('')}${d.miss?.length?`<p class="small mut">Not in player pool: ${esc(d.miss.join(', '))}</p>`:''}`:''}
+ ${editor&&t.every(Boolean)?`<p class="row">${canSearch&&Date.now()>Date.parse(g.k)?`<button class="b p" data-a="sync" data-v="${g.id}" ${busy?'disabled':''}>${busy===g.id?'Looking up…':'Update scores'}</button>`:''}<button class="b" data-a="edit" data-v="${g.id}">Enter by hand</button></p>`:''}</div>`});
+ h+='</div>';
+ const g=GAMES.find(x=>x.id===editG);if(editor&&tm==='edit'&&teamsOf(g).every(Boolean)){const [a,b]=teamsOf(g),d=stats[g.id]||{lines:{},score:{}};
+  h+=`<form class="card" id="hand"><h2>${esc(a)} vs ${esc(b)} stats</h2><div class="row">${[a,b].map((t,k)=>`<label>${esc(t)} score <input id="h-s${k}" type="number" min="0" style="width:80px" value="${esc(d.score?.[t]??'')}" required></label>`).join('')}</div><div class="scroll"><table><tr><th class="l">Player</th>${STATS.map(s=>`<th>${s[1]}</th>`).join('')}</tr>${BY.filter(p=>p.team===a||p.team===b).map(p=>`<tr data-p="${p.id}"><td class="l">${esc(p.name)} <span class="mut small">${p.pos} ${esc(p.team)}</span></td>${STATS.map(([k])=>`<td><input type="number" data-k="${k}" style="width:66px" value="${esc(d.lines?.[p.id]?.[k]??'')}" aria-label="${esc(p.name)} ${k}"></td>`).join('')}</tr>`).join('')}</table></div>
+  <p class="row"><label><input type="checkbox" id="h-final" ${d.final===false?'':'checked'}> Game is final</label><button class="b p">Save stats</button></p></form>`}
+ return h}
+function render(){
+ if(!ready)return;const ae=document.activeElement;
+ if(ae&&ae.closest&&(ae.closest('#new')||ae.closest('#hand')))return;
+ const ids=Object.keys(leagues).sort((a,b)=>leagues[a].at-leagues[b].at);if(!leagues[lid])lid=ids[0]||null;
+ $('#lg').innerHTML=ids.length?ids.map(i=>opt(i,leagues[i].name,lid)).join(''):'<option>No leagues yet</option>';
+ $('#nav').innerHTML=TABS.map(([k,t])=>`<button data-a="tab" data-v="${k}" ${tab===k?'aria-current="page"':''}>${t}</button>`).join('');
+ const keepForm=['n-name','n-teams','n-size'].map(i=>document.getElementById(i)?.value);
+ const sy=scrollY,foc=ae?.id;
+ $('#view').innerHTML={home:vHome,draft:vDraft,team:vTeam,bracket:vBracket,players:()=>playerTable(false),cfp:vCfp}[tab]();
+ ['n-name','n-teams','n-size'].forEach((i,k)=>{const e=document.getElementById(i);if(e&&keepForm[k]!=null)e.value=keepForm[k]});
+ if(foc==='f-q'){const e=$('#f-q');if(e){e.focus();e.setSelectionRange(e.value.length,e.value.length)}}
+ scrollTo(0,sy);
+}
+/* ---------- events ---------- */
+document.addEventListener('click',async e=>{const b=e.target.closest('[data-a]');if(!b)return;const a=b.dataset.a,v=b.dataset.v,l=L();
+ if(a==='tab'){tab=v;tm=null;say('');document.activeElement.blur();render();scrollTo(0,0)}
+ if(a==='claim')mutate(lid,c=>{if(c.teams[v].owner)return false;c.teams[v].owner=me});
+ if(a==='del'){if(tm!=='del'){tm='del';return render()}tm=null;try{if(db)await db.doc('leagues/'+lid).delete();delete leagues[lid];keep();render()}catch(x){say('Could not delete the league.')}}
+ if(a==='pick'||a==='auto'){const n=l.picks.length;b.disabled=true;mutate(lid,c=>{if(c.picks.length!==n||n>=c.teams.length*c.size)return false;let id=v;
+   if(a==='auto'){const ids=roster(c,pickTeam(c,n)),free=BY.filter(p=>!c.picks.includes(p.id)&&p.st!=='o'&&!eliminated(p.team));
+    const open=[...SLOTS];ids.forEach(x=>{let k=open.indexOf(PM[x].pos);if(k<0&&PM[x].pos!=='QB')k=open.indexOf('FLEX');if(k>=0)open.splice(k,1)});
+    id=(free.find(p=>open.some(s=>fits(s,p.pos)))||free[0])?.id}
+   if(!id||c.picks.includes(id))return false;c.times=c.times||[];c.times[c.picks.length]=Date.now();c.picks.push(id)})}
+ if(a==='undo')mutate(lid,c=>{c.picks.pop();(c.times||[]).length=c.picks.length;c.lineups={}});
+ if(a==='shuffle')mutate(lid,c=>{if(c.picks.length)return false;c.order=shuffle(c.order)});
+ if(a==='best'){const i=+$('#t-team').value,r=+$('#t-round').value;mutate(lid,c=>{const cur=lineup(c,i,r),best=autoLineup(roster(c,i).filter(x=>!locked(PM[x],r)&&!late(c,x,r)),r);const out=cur.map((x,k)=>x&&locked(PM[x],r)?x:null);
+   const pool=best.filter(Boolean);SLOTS.forEach((s,k)=>{if(out[k])return;const j=pool.findIndex(x=>fits(s,PM[x].pos)&&!out.includes(x));if(j>=0)out[k]=pool[j]});(c.lineups||(c.lineups={}))[i+'_'+r]=out})}
+ if(a==='sync'){const g=GAMES.find(x=>x.id===v);sync(g)}
+ if(a==='edit'){editG=v;tm='edit';document.activeElement.blur();render();$('#hand')?.scrollIntoView()}
+});
+const shuffle=a=>{a=[...a];for(let i=a.length-1;i>0;i--){const j=Math.random()*(i+1)|0;[a[i],a[j]]=[a[j],a[i]]}return a};
+document.addEventListener('change',e=>{const t=e.target;
+ if(t.id==='lg'){lid=t.value;vt=null;render()}
+ if(t.id==='f-pos'){flt.pos=t.value;render()}if(t.id==='f-team'){flt.team=t.value;render()}
+ if(t.id==='t-team'){vt=+t.value;render()}if(t.id==='t-round'){vr=+t.value;render()}
+ if(t.dataset.slot!==undefined){const k=+t.dataset.slot,i=+t.dataset.team,r=+t.dataset.round,v=t.value||null;t.blur();
+  mutate(lid,c=>{const lu=[...lineup(c,i,r)];if(v&&(locked(PM[v],r)||late(c,v,r)||!roster(c,i).includes(v)))return false;if(lu[k]&&locked(PM[lu[k]],r))return false;
+   const j=v?lu.indexOf(v):-1;if(j>=0)lu[j]=lu[k]&&fits(SLOTS[j],PM[lu[k]].pos)?lu[k]:null;lu[k]=v;(c.lineups||(c.lineups={}))[i+'_'+r]=lu})}
+});
+document.addEventListener('input',e=>{if(e.target.id==='f-q'){flt.q=e.target.value;render()}});
+document.addEventListener('submit',async e=>{e.preventDefault();
+ if(e.target.id==='new'){const names=$('#n-teams').value.split('\n').map(s=>s.trim().slice(0,30)).filter(Boolean),name=$('#n-name').value.trim();
+  if(!name||names.length<2||names.length>8)return say('Enter a league name and 2 to 8 team names, one per line.');
+  const idx=names.map((_,i)=>i),id='l'+Date.now().toString(36)+tabId.slice(0,3);
+  const l={name,size:+$('#n-size').value,by:me,at:Date.now(),teams:names.map((n,i)=>({name:n,owner:i?null:me})),order:shuffle(idx),seeds:shuffle(idx),picks:[],lineups:{}};
+  try{if(db)await db.doc('leagues/'+id).set(l)}catch(x){return say('You need edit access to this page to create a league. Ask the owner to give it to you.')}
+  leagues[id]=l;keep();lid=id;tab='draft';e.target.reset();document.activeElement.blur();say('');render();scrollTo(0,0)}
+ if(e.target.id==='hand'){const g=GAMES.find(x=>x.id===editG),[a,b]=teamsOf(g),lines={};
+  const s={[a]:+$('#h-s0').value,[b]:+$('#h-s1').value},fin=$('#h-final').checked;
+  if(fin&&s[a]===s[b])return say('A playoff game cannot end tied. Check the score.');
+  e.target.querySelectorAll('tr[data-p]').forEach(tr=>{const o={};tr.querySelectorAll('input').forEach(i=>{if(i.value!=='')o[i.dataset.k]=+i.value});if(Object.keys(o).length)lines[tr.dataset.p]=o});
+  try{document.activeElement.blur();tm=null;await saveStats(g.id,{final:fin,score:s,lines,miss:[],check:[],urls:stats[g.id]?.urls||[],at:Date.now()});say('Stats saved.')}catch(x){say('Could not save. You need edit access.')}}
+});
+/* ---------- start ---------- */
+(async()=>{
+ const use=n=>window.claude?.use?window.claude.use(n).catch(()=>null):Promise.resolve(null);
+ const hot=window.claude?.hot;hot?.snapshot?.(()=>({tab,lid,flt}));const h=hot?.data;if(h?.tab){tab=h.tab;lid=h.lid;flt=h.flt}
+ const [d,u]=await Promise.all([use('db'),use('user')]);db=d;
+ if(u){me=(await u.id())||tabId;editor=!!(await u.canEdit())}
+ if(!db){try{const x=JSON.parse(localStorage.getItem('g8'));if(x){leagues=x.leagues;stats=x.stats}}catch(e){}ready=true;render();
+  if(window.claude?.use)say('Shared saving is not available here, so leagues stay in this browser only. Sign in to share them.')}
+ else{let a=false,b=false;const go=()=>{if(a&&b){ready=true;render();autoSync()}};
+  const fail=()=>{$('#view').innerHTML='<div class="card">Could not reach the league data. Reload to try again.</div>'};
+  const timer=setTimeout(()=>{if(!ready)fail()},10000);
+  db.collection('leagues').onSnapshot(s=>{leagues=Object.fromEntries(s.docs.map(d=>[d.id,d.data()]));a=true;clearTimeout(timer);go()},fail);
+  db.collection('stats').onSnapshot(s=>{stats=Object.fromEntries(s.docs.map(d=>[d.id,d.data()]));b=true;go()},fail)}
+ sample=await use('sample');
+ if(sample){const lim=await sample.limits().catch(()=>null);canSearch=!!lim?.webSearch;render();autoSync()}
+})();
+</script>
+</body></html>
